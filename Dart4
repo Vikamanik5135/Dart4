@@ -1,0 +1,488 @@
+import 'dart:math';
+import 'dart:io';
+
+//ЗАДАНИЕ 1
+class Cup {
+  int volume;
+  int currentVolume;
+  
+  Cup(this.volume) : currentVolume = volume;
+  
+  void drink(int amount) {
+    if (amount > currentVolume) {
+      print('В кружке только $currentVolume мл');
+      currentVolume = 0;
+    } else {
+      currentVolume -= amount;
+      print('Выпито $amount мл, осталось $currentVolume мл');
+    }
+  }
+  
+  void fill() {
+    currentVolume = volume;
+    print('Кружка наполнена');
+  }
+}
+
+class Human {
+  String name;
+  
+  Human(this.name);
+  
+  void drinkFromCup(Cup cup, int amount) {
+    print('$name пьет из кружки');
+    cup.drink(amount);
+  }
+}
+
+//ЗАДАНИЕ 2
+class StorageSystem {
+  String name;
+  Map<String, dynamic> items = {};
+  
+  StorageSystem(this.name);
+  
+  void putItem(String key, dynamic item) {
+    items[key] = item;
+    print('$key помещен в $name');
+  }
+  
+  dynamic takeItem(String key) {
+    if (items.containsKey(key)) {
+      var item = items[key];
+      items.remove(key);
+      print('$key взят из $name');
+      return item;
+    } else {
+      print('$key не найден в $name');
+      return null;
+    }
+  }
+  
+  void showItems() {
+    print('В $name: ${items.keys.toList()}');
+  }
+}
+
+class Wardrobe {
+  List<StorageSystem> storages = [];
+  
+  void addStorage(StorageSystem storage) {
+    storages.add(storage);
+    print('Добавлена система хранения: ${storage.name}');
+  }
+  
+  void putItem(String storageName, String key, dynamic item) {
+    var storage = storages.firstWhere(
+      (s) => s.name == storageName,
+      orElse: () => throw Exception('Система хранения не найдена')
+    );
+    storage.putItem(key, item);
+  }
+  
+  dynamic takeItem(String storageName, String key) {
+    var storage = storages.firstWhere(
+      (s) => s.name == storageName,
+      orElse: () => throw Exception('Система хранения не найдена')
+    );
+    return storage.takeItem(key);
+  }
+  
+  void showAllItems() {
+    for (var storage in storages) {
+      storage.showItems();
+    }
+  }
+}
+
+//ЗАДАНИЕ 3
+class Plate {
+  double weight;
+  
+  Plate(this.weight);
+}
+
+class Barbell {
+  final double maxLoad;
+  List<Plate> leftPlates = [];
+  List<Plate> rightPlates = [];
+  double currentWeight = 0;
+  
+  Barbell(this.maxLoad);
+  
+  bool _canAddWeight(double weight) {
+    return currentWeight + weight <= maxLoad;
+  }
+  
+  void addPlateLeft(Plate plate) {
+    if (_canAddWeight(plate.weight)) {
+      leftPlates.add(plate);
+      currentWeight += plate.weight;
+      print('Блин ${plate.weight}кг добавлен слева. Общий вес: $currentWeight кг');
+    } else {
+      print('Превышение максимальной нагрузки!');
+    }
+  }
+  
+  void addPlateRight(Plate plate) {
+    if (_canAddWeight(plate.weight)) {
+      rightPlates.add(plate);
+      currentWeight += plate.weight;
+      print('Блин ${plate.weight}кг добавлен справа. Общий вес: $currentWeight кг');
+    } else {
+      print('Превышение максимальной нагрузки!');
+    }
+  }
+  
+  void removePlateLeft() {
+    if (leftPlates.isNotEmpty) {
+      var plate = leftPlates.removeLast();
+      currentWeight -= plate.weight;
+      print('Блин ${plate.weight}кг удален слева. Общий вес: $currentWeight кг');
+    }
+  }
+  
+  void removePlateRight() {
+    if (rightPlates.isNotEmpty) {
+      var plate = rightPlates.removeLast();
+      currentWeight -= plate.weight;
+      print('Блин ${plate.weight}кг удален справа. Общий вес: $currentWeight кг');
+    }
+  }
+  
+  void showStatus() {
+    print('Гриф: вес ${currentWeight.toStringAsFixed(2)}/${maxLoad} кг');
+    print('Слева блинов: ${leftPlates.length}, справа: ${rightPlates.length}');
+  }
+}
+
+//ЗАДАНИЕ 4
+class CurrencyConverter {
+  static const Map<String, double> exchangeRates = {
+    'USD': 1.0,
+    'EUR': 0.92,
+    'RUB': 92.5,
+    'GBP': 0.79,
+    'JPY': 150.2,
+    'CNY': 7.25,
+  };
+  
+  static double convert(double amount, String fromCurrency, String toCurrency) {
+    if (!exchangeRates.containsKey(fromCurrency) || !exchangeRates.containsKey(toCurrency)) {
+      throw Exception('Неизвестная валюта');
+    }
+    
+    double inUSD = amount / exchangeRates[fromCurrency]!;
+    double result = inUSD * exchangeRates[toCurrency]!;
+    
+    print('$amount $fromCurrency = ${result.toStringAsFixed(2)} $toCurrency');
+    return result;
+  }
+}
+
+//ЗАДАНИЕ 5
+class Vector2D {
+  double x, y;
+  
+  Vector2D(this.x, this.y);
+  
+  Vector2D operator +(Vector2D other) => Vector2D(x + other.x, y + other.y);
+  Vector2D operator -(Vector2D other) => Vector2D(x - other.x, y - other.y);
+  Vector2D operator *(double scalar) => Vector2D(x * scalar, y * scalar);
+  Vector2D operator /(double scalar) => Vector2D(x / scalar, y / scalar);
+  Vector2D operator -() => Vector2D(-x, -y);
+  
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! Vector2D) return false;
+    return x == other.x && y == other.y;
+  }
+  
+  @override
+  String toString() => 'Vector($x, $y)';
+}
+
+//ЗАДАНИЕ 6
+enum CarState { stop, moving, turning }
+enum TurnDirection { left, right }
+
+class Car {
+  CarState state = CarState.stop;
+  TurnDirection? turnDirection;
+  
+  void start() {
+    if (state != CarState.moving) {
+      state = CarState.moving;
+      print('Автомобиль поехал');
+    } else {
+      print('Автомобиль уже едет');
+    }
+  }
+  
+  void stop() {
+    if (state != CarState.stop) {
+      state = CarState.stop;
+      turnDirection = null;
+      print('Автомобиль остановился');
+    } else {
+      print('Автомобиль уже остановлен');
+    }
+  }
+  
+  void turn(TurnDirection direction) {
+    if (state == CarState.moving) {
+      state = CarState.turning;
+      turnDirection = direction;
+      print('Автомобиль поворачивает ${direction == TurnDirection.left ? 'налево' : 'направо'}');
+    } else {
+      print('Нельзя повернуть, когда автомобиль не движется');
+    }
+  }
+  
+  void completeTurn() {
+    if (state == CarState.turning) {
+      state = CarState.moving;
+      print('Поворот завершен, автомобиль продолжает движение');
+    }
+  }
+  
+  void showState() {
+    String stateText;
+    switch (state) {
+      case CarState.stop:
+        stateText = 'стоит';
+        break;
+      case CarState.moving:
+        stateText = 'едет';
+        break;
+      case CarState.turning:
+        stateText = 'поворачивает ${turnDirection == TurnDirection.left ? 'налево' : 'направо'}';
+        break;
+    }
+    print('Автомобиль $stateText');
+  }
+}
+
+//ЗАДАНИЕ 7
+abstract class GeometricFigure {
+  double calculateArea();
+  double calculatePerimeter();
+  void printInfo() {
+    print('Площадь: ${calculateArea().toStringAsFixed(2)}, Периметр: ${calculatePerimeter().toStringAsFixed(2)}');
+  }
+}
+
+class Rectangle extends GeometricFigure {
+  double width, height;
+  
+  Rectangle(this.width, this.height);
+  
+  @override
+  double calculateArea() => width * height;
+  
+  @override
+  double calculatePerimeter() => 2 * (width + height);
+}
+
+class Triangle extends GeometricFigure {
+  double sideA, sideB, sideC;
+  
+  Triangle(this.sideA, this.sideB, this.sideC);
+  
+  @override
+  double calculateArea() {
+    double s = calculatePerimeter() / 2;
+    return sqrt(s * (s - sideA) * (s - sideB) * (s - sideC));
+  }
+  
+  @override
+  double calculatePerimeter() => sideA + sideB + sideC;
+}
+
+class Circle extends GeometricFigure {
+  double radius;
+  
+  Circle(this.radius);
+  
+  @override
+  double calculateArea() => pi * radius * radius;
+  
+  @override
+  double calculatePerimeter() => 2 * pi * radius;
+}
+
+//ЗАДАНИЕ 8
+class NumberBaseConverter {
+  static String convert(String number, int fromBase, int toBase) {
+    try {
+      int decimalValue = int.parse(number, radix: fromBase);
+      return decimalValue.toRadixString(toBase).toUpperCase();
+    } catch (e) {
+      return 'Ошибка конвертации';
+    }
+  }
+  
+  static String fromDecimal(int decimal, int toBase) {
+    return decimal.toRadixString(toBase).toUpperCase();
+  }
+  
+  static int toDecimal(String number, int fromBase) {
+    return int.parse(number, radix: fromBase);
+  }
+}
+
+//ЗАДАНИЕ 9
+class FigureCollection {
+  List<GeometricFigure> figures = [];
+  
+  void addFigure(GeometricFigure figure) {
+    figures.add(figure);
+    print('Добавлена фигура: ${figure.runtimeType}');
+  }
+  
+  GeometricFigure findMaxArea() {
+    if (figures.isEmpty) throw Exception('Нет фигур');
+    
+    return figures.reduce((max, current) => 
+      current.calculateArea() > max.calculateArea() ? current : max
+    );
+  }
+  
+  void printMaxAreaInfo() {
+    var maxFigure = findMaxArea();
+    print('\nФигура с максимальной площадью');
+    print('Тип: ${maxFigure.runtimeType}');
+    maxFigure.printInfo();
+  }
+}
+
+//ЗАДАНИЕ 10
+abstract class Cutlery {
+  String name;
+  
+  Cutlery(this.name);
+  
+  void use() {
+    print('Используется $name');
+  }
+}
+
+class Fork extends Cutlery {
+  Fork() : super('Вилка');
+}
+
+class Knife extends Cutlery {
+  Knife() : super('Нож');
+}
+
+class Spoon extends Cutlery {
+  Spoon() : super('Ложка');
+}
+
+class TableForCutlery {
+  List<Cutlery> cutleries = [];
+  
+  void putOnTable(Cutlery cutlery) {
+    cutleries.add(cutlery);
+    print('${cutlery.name} поставлен(а) на стол');
+  }
+  
+  Cutlery? takeFromTable(String name) {
+    var index = cutleries.indexWhere((c) => c.name == name);
+    if (index != -1) {
+      var cutlery = cutleries.removeAt(index);
+      print('${cutlery.name} убран(а) со стола');
+      return cutlery;
+    }
+    print('$name не найден(а) на столе');
+    return null;
+  }
+  
+  void showCutleries() {
+    if (cutleries.isEmpty) {
+      print('На столе нет приборов');
+    } else {
+      print('На столе: ${cutleries.map((c) => c.name).join(', ')}');
+    }
+  }
+}
+
+
+void main() {
+  print('ЗАДАНИЕ 1: Кружка и Человек');
+  var cup = Cup(500);
+  var human = Human('Иван');
+  human.drinkFromCup(cup, 200);
+  cup.fill();
+  human.drinkFromCup(cup, 600);
+  
+  print('\nЗАДАНИЕ 2: Шкаф');
+  var wardrobe = Wardrobe();
+  var drawer = StorageSystem('Ящик');
+  var shelf = StorageSystem('Полка');
+  wardrobe.addStorage(drawer);
+  wardrobe.addStorage(shelf);
+  wardrobe.putItem('Ящик', 'носки', '3 пары носков');
+  wardrobe.putItem('Полка', 'книги', '3 книги');
+  wardrobe.showAllItems();
+  wardrobe.takeItem('Ящик', 'носки');
+  
+  print('\nЗАДАНИЕ 3: Гриф и Блины');
+  var barbell = Barbell(100);
+  barbell.addPlateLeft(Plate(20));
+  barbell.addPlateRight(Plate(20));
+  barbell.addPlateLeft(Plate(10));
+  barbell.showStatus();
+  
+  print('\nЗАДАНИЕ 4: Конвертер валют');
+  CurrencyConverter.convert(100, 'USD', 'EUR');
+  CurrencyConverter.convert(5000, 'RUB', 'USD');
+  
+  print('\nЗАДАНИЕ 5: Перегруженные операции');
+  var v1 = Vector2D(3, 4);
+  var v2 = Vector2D(1, 2);
+  print('$v1 + $v2 = ${v1 + v2}');
+  print('$v1 * 2 = ${v1 * 2}');
+  print('-$v1 = ${-v1}');
+  
+  print('\nЗАДАНИЕ 6: Автомобиль');
+  var car = Car();
+  car.start();
+  car.turn(TurnDirection.left);
+  car.completeTurn();
+  car.stop();
+  car.showState();
+  
+  print('\nЗАДАНИЕ 7: Геометрические фигуры');
+  var rect = Rectangle(5, 10);
+  var triangle = Triangle(3, 4, 5);
+  var circle = Circle(7);
+  print('Прямоугольник 5x10:');
+  rect.printInfo();
+  print('Треугольник 3,4,5:');
+  triangle.printInfo();
+  print('Круг радиусом 7:');
+  circle.printInfo();
+  
+  print('\nЗАДАНИЕ 8: Конвертер систем счисления');
+  print('FF (16) -> 10: ${NumberBaseConverter.convert('FF', 16, 10)}');
+  print('255 (10) -> 16: ${NumberBaseConverter.convert('255', 10, 16)}');
+  print('377 (8) -> 2: ${NumberBaseConverter.convert('377', 8, 2)}');
+  
+  print('\nЗАДАНИЕ 9: Поиск фигуры с максим. площадью');
+  var collection = FigureCollection();
+  collection.addFigure(rect);
+  collection.addFigure(triangle);
+  collection.addFigure(circle);
+  collection.printMaxAreaInfo();
+  
+  print('\nЗАДАНИЕ 10: Стол с приборами');
+  var table = TableForCutlery();
+  table.putOnTable(Fork());
+  table.putOnTable(Knife());
+  table.putOnTable(Spoon());
+  table.showCutleries();
+  table.takeFromTable('Нож');
+  table.showCutleries();
+  
+}
